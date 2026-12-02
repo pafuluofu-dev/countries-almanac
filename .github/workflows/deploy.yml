@@ -35,7 +35,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: https://pafuluofu-dev.github.io/countries-almanac/
     runs-on: ubuntu-latest
     needs: build
     permissions:
