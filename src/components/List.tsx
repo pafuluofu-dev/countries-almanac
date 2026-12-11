@@ -21,6 +21,10 @@ const Wrapper = styled.section`
 	}
 `;
 
-export const List = ({ children }) => {
+interface ListProps {
+	children: React.ReactNode;
+}
+
+export const List = ({ children }: ListProps) => {
 	return <Wrapper>{children}</Wrapper>;
 };
