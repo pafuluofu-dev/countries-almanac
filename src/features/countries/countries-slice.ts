@@ -7,9 +7,12 @@ export const loadCountries = createAsyncThunk<
 	{ state: { countries: CountrySlice }; extra: Extra; rejectValue: string }
 >(
 	'@@countries/load-countries',
-	async (_, { extra: { client, api }, rejectWithValue }) => {
+	async (_, { extra: { client }, rejectWithValue }) => {
 		try {
-			return client.get(api.ALL_COUNTRIES);
+			const response = await client.get<Country[]>(
+				`${process.env.PUBLIC_URL}/countries.json`,
+			);
+			return { data: response.data };
 		} catch (error) {
 			if (error instanceof Error) {
 				return rejectWithValue(error.message);

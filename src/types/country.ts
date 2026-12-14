@@ -1,5 +1,7 @@
 import { Region } from './regions';
 
+type CountryRegion = Region | 'Antarctic' | 'Antarctic Ocean' | 'Polar';
+
 type Currency = {
 	code: string;
 	name: string;
@@ -15,10 +17,11 @@ type Language = {
 
 export type Country = {
 	name: string;
+	alpha3Code: string;
 	nativeName: string;
 	flag: string;
 	flags: { png: string; svg: string };
-	region: Region;
+	region: CountryRegion;
 	subregion: string;
 	capital: string;
 	population: number;

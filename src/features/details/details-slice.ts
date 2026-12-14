@@ -1,21 +1,31 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { Country, Status } from 'types';
-import { Extra } from '../../types/extra';
+import { RootState } from 'store';
 
 export const loadCountryByName = createAsyncThunk<
 	{ data: Country[] },
 	string,
-	{ extra: Extra }
->('@@details/load-country-by-name', (name, { extra: { client, api } }) => {
-	return client.get(api.searchByCountry(name));
-});
+	{ state: RootState; rejectValue: string }
+>(
+	'@@details/load-country-by-name',
+	(name, { getState, rejectWithValue }) => {
+		const country = getState().countries.list.find(
+			(item) => item.name.toLowerCase() === name.toLowerCase(),
+		);
+		return country ? { data: [country] } : rejectWithValue('Country not found');
+	},
+);
 
 export const loadNeighborsByBorder = createAsyncThunk<
 	{ data: Country[] },
 	string[],
-	{ extra: Extra }
->('@@details/load-neighbors', (borders, { extra: { client, api } }) => {
-	return client.get(api.filterByCode(borders));
+	{ state: RootState }
+>('@@details/load-neighbors', (borders, { getState }) => {
+	const borderCodes = new Set(borders);
+	const data = getState().countries.list.filter((country) =>
+		borderCodes.has(country.alpha3Code),
+	);
+	return { data };
 });
 
 type DetailsSlice = {
@@ -44,9 +54,9 @@ const detailsSlice = createSlice({
 				state.status = 'loading';
 				state.error = null;
 			})
-			.addCase(loadCountryByName.rejected, (state) => {
+			.addCase(loadCountryByName.rejected, (state, action) => {
 				state.status = 'rejected';
-				state.error = 'Failed to load country details';
+				state.error = action.payload || 'Failed to load country details';
 			})
 			.addCase(loadCountryByName.fulfilled, (state, action) => {
 				state.status = 'idle';

@@ -3,19 +3,27 @@ import { useEffect } from 'react';
 
 import { clearDetails, loadCountryByName } from './details-slice';
 import { selectDetails } from './details-selectors';
-import { useAppDispatch } from 'store';
+import { loadCountries } from '../countries/countries-slice';
+import { RootState, useAppDispatch } from 'store';
 
 export const useDetails = (name: string) => {
 	const dispatch = useAppDispatch();
 	const details = useSelector(selectDetails);
+	const countriesStatus = useSelector(
+		(state: RootState) => state.countries.status,
+	);
 
 	useEffect(() => {
-		dispatch(loadCountryByName(name));
+		if (countriesStatus === 'idle') {
+			dispatch(loadCountries());
+		} else if (countriesStatus === 'received') {
+			dispatch(loadCountryByName(name));
+		}
 
 		return () => {
 			dispatch(clearDetails());
 		};
-	}, [name, dispatch]);
+	}, [name, countriesStatus, dispatch]);
 
 	return details;
 };

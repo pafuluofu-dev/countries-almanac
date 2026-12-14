@@ -1,22 +1,27 @@
+import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from 'store';
 import { Country } from 'types';
 
-// selectors
-export const selectCountriesInfo = (state: RootState) => ({
-	status: state.countries.status,
-	error: state.countries.error,
-	qty: state.countries.list.length,
-});
+export const selectCountriesInfo = createSelector(
+	[
+		(state: RootState) => state.countries.status,
+		(state: RootState) => state.countries.error,
+		(state: RootState) => state.countries.list.length,
+	],
+	(status, error, qty) => ({ status, error, qty }),
+);
 
 export const selectAllCountries = (state: RootState) => state.countries.list;
 
-export const selectVisibleCountries = (
-	state: RootState,
-	{ search = '', region = '' },
-) => {
-	return state.countries.list.filter(
-		(country: Country) =>
-			country.name.toLowerCase().includes(search.toLowerCase()) &&
-			country.region.includes(region),
-	);
-};
+export const selectVisibleCountries = createSelector(
+	[
+		selectAllCountries,
+		(_state: RootState, controls: { search?: string; region?: string }) => controls,
+	],
+	(list, { search = '', region = '' }) =>
+		list.filter(
+			(country: Country) =>
+				country.name.toLowerCase().includes(search.toLowerCase()) &&
+				country.region.includes(region),
+		),
+);
