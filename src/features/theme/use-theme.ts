@@ -1,11 +1,12 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 
-import { setTheme } from './theme-slice';
+import { setTheme, Theme } from './theme-slice';
+import { selectTheme } from './theme-selectors';
 
-export const useTheme = () => {
+export const useTheme = (): [Theme, () => void] => {
 	const dispatch = useDispatch();
-	const theme = useSelector((state) => state.theme);
+	const theme = useSelector(selectTheme);
 
 	const toggleTheme = () =>
 		dispatch(setTheme(theme === 'light' ? 'dark' : 'light'));
