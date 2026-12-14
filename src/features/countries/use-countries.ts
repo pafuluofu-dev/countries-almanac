@@ -1,7 +1,7 @@
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useEffect } from 'react';
 
-import { selectControls } from '../controls/controls-slice';
+import { selectControls } from '../controls/controls-selectors';
 import { loadCountries } from './countries-slice';
 import {
 	selectCountriesInfo,

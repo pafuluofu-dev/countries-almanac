@@ -1,11 +1,16 @@
-import { useSelector, useDispatch } from 'react-redux';
-import { selectSearch, setSearch } from './controls-slice';
+import { useSelector } from 'react-redux';
+import { setSearch } from './controls-slice';
+import { selectSearch } from './controls-selectors';
+import { useAppDispatch } from 'store';
+import { ChangeEventHandler } from 'react';
 
-export const useSearch = () => {
-	const dispatch = useDispatch();
+type onSearch = ChangeEventHandler<HTMLInputElement>;
+
+export const useSearch = (): [string, onSearch] => {
+	const dispatch = useAppDispatch();
 	const search = useSelector(selectSearch);
 
-	const handleSearch = (e) => {
+	const handleSearch: onSearch = (e) => {
 		dispatch(setSearch(e.target.value));
 	};
 
