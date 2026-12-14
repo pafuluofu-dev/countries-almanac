@@ -1,19 +1,31 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { Country, Status } from 'types';
+import { Extra } from '../../types/extra';
 
-export const loadCountryByName = createAsyncThunk(
-	'@@details/load-country-by-name',
-	(name, { extra: { client, api } }) => {
-		return client.get(api.searchByCountry(name));
-	},
-);
-export const loadNeighborsByBorder = createAsyncThunk(
-	'@@details/load-neighbors',
-	(borders, { extra: { client, api } }) => {
-		return client.get(api.filterByCode(borders));
-	},
-);
+export const loadCountryByName = createAsyncThunk<
+	{ data: Country[] },
+	string,
+	{ extra: Extra }
+>('@@details/load-country-by-name', (name, { extra: { client, api } }) => {
+	return client.get(api.searchByCountry(name));
+});
 
-const initialState = {
+export const loadNeighborsByBorder = createAsyncThunk<
+	{ data: Country[] },
+	string[],
+	{ extra: Extra }
+>('@@details/load-neighbors', (borders, { extra: { client, api } }) => {
+	return client.get(api.filterByCode(borders));
+});
+
+type DetailsSlice = {
+	currentCountry: Country | null;
+	neighbors: string[];
+	status: Status;
+	error: string | null;
+};
+
+const initialState: DetailsSlice = {
 	currentCountry: null,
 	neighbors: [],
 	status: 'idle',
@@ -32,9 +44,9 @@ const detailsSlice = createSlice({
 				state.status = 'loading';
 				state.error = null;
 			})
-			.addCase(loadCountryByName.rejected, (state, action) => {
+			.addCase(loadCountryByName.rejected, (state) => {
 				state.status = 'rejected';
-				state.error = action.payload || action.meta.error;
+				state.error = 'Failed to load country details';
 			})
 			.addCase(loadCountryByName.fulfilled, (state, action) => {
 				state.status = 'idle';
@@ -49,7 +61,3 @@ const detailsSlice = createSlice({
 export const { clearDetails } = detailsSlice.actions;
 export const detailsReducer = detailsSlice.reducer;
 
-// selectors
-export const selectCurrentCountry = (state) => state.details.currentCountry;
-export const selectDetails = (state) => state.details;
-export const selectNeighbors = (state) => state.details.neighbors;
