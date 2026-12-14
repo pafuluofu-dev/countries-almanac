@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { CountryInfo, Info } from 'types';
+import { CountryInfo } from 'types';
 
 const Wrapper = styled.article`
 	border-radius: var(--radii);
