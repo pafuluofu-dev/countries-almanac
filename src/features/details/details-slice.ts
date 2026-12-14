@@ -60,4 +60,3 @@ const detailsSlice = createSlice({
 
 export const { clearDetails } = detailsSlice.actions;
 export const detailsReducer = detailsSlice.reducer;
-
